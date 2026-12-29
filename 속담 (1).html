@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>속담 퀴즈</title>
+<style>
+:root{--bg:#1f4d45;--paper:#fbfaf4;--ink:#17231f;--accent:#c8372d;--sub:#5d6b66;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f2a26;--paper:#1b2623;--ink:#f1f3ee;--accent:#ff8275;--sub:#a9b8b2;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);display:flex;align-items:center;justify-content:center;padding:2vmin;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{width:min(100%,170vh);aspect-ratio:16/9;min-height:360px;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;padding:3vmin;border-radius:6px}
+#count{text-align:right;color:var(--sub);font-size:2.2vmin;min-height:1.4em}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4vmin}
+#q{font-size:clamp(28px,6vmin,80px);font-weight:800;line-height:1.35}
+#a{font-size:clamp(28px,6vmin,80px);font-weight:800;color:var(--accent);min-height:1.35em}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;font-size:clamp(14px,2.2vmin,22px);padding:.6em 1.3em;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+#next{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div id="count"></div>
+  <div id="stage">
+    <div id="q">속담 퀴즈</div>
+    <div id="a"></div>
+  </div>
+  <nav>
+    <button id="next">시작</button>
+    <button id="hint" hidden>초성 힌트</button>
+    <button id="show" hidden>정답 보기</button>
+    <button id="full">전체 화면</button>
+    <button id="reset">처음부터 다시</button>
+  </nav>
+</main>
+
+<script>
+/* ▼▼ 여기만 수정하세요. 한 줄에 하나씩, "문제|정답" 형식 ▼▼ */
+const LIST = `
+세 살 버릇|여든까지 간다
+호랑이도|제 말 하면 온다
+개구리|올챙이 적 생각 못 한다
+금강산도|식후경
+꿩 대신|닭
+발 없는 말이|천 리 간다
+아니 땐 굴뚝에|연기 날까
+우물을 파도|한 우물을 파라
+가랑비에|옷 젖는 줄 모른다
+가재는|게 편이라
+구슬이 서 말이라도|꿰어야 보배
+굴러온 돌이|박힌 돌 빼낸다
+급할수록|돌아가라
+길고 짧은 것은|대어 보아야 안다
+까마귀 날자|배 떨어진다
+꼬리가 길면|밟힌다
+꿈보다|해몽이 좋다
+남의 떡이|더 커 보인다
+낫 놓고|기역 자도 모른다
+내 코가|석 자
+눈 가리고|아웅
+달면 삼키고|쓰면 뱉는다
+닭 쫓던 개|지붕 쳐다본다
+도토리|키 재기
+될성부른 나무는|떡잎부터 알아본다
+떡 본 김에|제사 지낸다
+떡 줄 사람은|생각도 않는데 김칫국부터 마신다
+맥을|모른다
+모르는 게|약이다
+밑 빠진 독에|물 붓기
+바늘 가는 데|실 간다
+반풍수|집안 망친다
+배보다|배꼽이 더 크다
+백문이|불여일견
+벼는 익을수록|고개를 숙인다
+병 주고|약 준다
+보기 좋은 떡이|먹기도 좋다
+부뚜막의 소금도|집어넣어야 짜다
+비 온 뒤에|땅이 굳어진다
+빛 좋은|개살구
+사촌이 땅을 사면|배가 아프다
+살아 있는 소를|잡는다
+서당 개 삼 년이면|풍월을 읊는다
+선무당이|사람 잡는다
+쇠귀에|경 읽기
+수박|겉 핥기
+시작이|반이다
+식혜 먹은|고양이
+신발 신은 채|발 긁기
+싼 게|비지떡
+아는 길도|물어 가라
+아랫돌 빼어|윗돌 괴기
+아비보다|나은 자식 없다
+안 되는 놈은|뒤로 넘어져도 코가 깨진다
+약방에|감초
+어물전 망신은|꼴뚜기가 시킨다
+열 길 물속은 알아도|한 길 사람 속은 모른다
+오뉴월 감기는|개도 안 걸린다
+구더기 무서워|장 못 담글까
+못 먹는 감|찔러나 본다
+모로 가도|서울만 가면 된다
+제 눈에|안경
+오르지 못할 나무는|쳐다보지도 마라
+천리 길도|한 걸음부터
+참새가 방앗간을|그저 지나랴
+형만 한|아우 없다
+내리사랑은 있어도|치사랑은 없다
+초록색은|동색
+뿌린 대로|거둔다
+호미로 막을 것을|가래로 막는다
+똥 묻은 개가|겨 묻은 개 나무란다
+같은 값이면|다홍치마
+벼룩의 간을|내먹는다
+매를 아끼면|자식을 망친다
+친구는 옛 친구가 좋고|옷은 새 옷이 좋다
+잘되면 내 탓|못되면 조상 탓
+귀에 걸면 귀걸이|코에 걸면 코걸이
+다 된 죽에|코풀기
+팔은|안으로 굽는다
+구르는 돌에는|이끼가 끼지 않는다
+마음이 편해야|몸도 편하다
+꿀 먹은|벙어리
+`;
+/* ▲▲ 수정은 여기까지 ▲▲ */
+
+const items = LIST.split('\n').map(s => s.trim()).filter(s => s.includes('|'));
+const KEY = 'proverb-used';
+let used = [];
+try { used = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+let current = null;
+const $ = id => document.getElementById(id);
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(used)); } catch (e) {} }
+function left(){ return items.filter(x => !used.includes(x)); }
+function chosung(text){
+  const C = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  return [...text].map(ch => {
+    const n = ch.charCodeAt(0) - 0xAC00;
+    return n >= 0 && n < 11172 ? C[Math.floor(n / 588)] : ch;
+  }).join('');
+}
+function status(){ $('count').textContent = `남은 문제 ${left().length} / ${items.length}`; }
+function buttons(on){ $('hint').hidden = $('show').hidden = !on; }
+
+function next(){
+  const pool = left();
+  $('a').textContent = '';
+  if (!pool.length){
+    current = null;
+    $('q').textContent = '문제 리스트 끝';
+    $('next').hidden = true;
+    buttons(false);
+    return;
+  }
+  current = pool[Math.floor(Math.random() * pool.length)];
+  used.push(current);
+  save();
+  $('q').textContent = current.split('|')[0] + ' ' + current.split('|')[1].replace(/\S/g, '○');
+  $('next').textContent = '다음 문제';
+  buttons(true);
+  status();
+}
+function hint(){ if (current) $('a').textContent = chosung(current.split('|')[1]); }
+function show(){ if (current) $('a').textContent = current.split('|')[1]; }
+
+$('next').onclick = next;
+$('hint').onclick = hint;
+$('show').onclick = show;
+$('full').onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.();
+};
+$('reset').onclick = () => {
+  used = [];
+  current = null;
+  save();
+  $('q').textContent = '속담 퀴즈';
+  $('a').textContent = '';
+  $('next').textContent = '시작';
+  $('next').hidden = false;
+  buttons(false);
+  status();
+};
+
+/* 키보드: → 다음 문제, ↓ 힌트, 스페이스 정답 */
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); next(); }
+  else if (e.key === 'ArrowDown'){ e.preventDefault(); hint(); }
+  else if (e.key === ' ' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); show(); }
+});
+status();
+</script>
+</body>
+</html>
